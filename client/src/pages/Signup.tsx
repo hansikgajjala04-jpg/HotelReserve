@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Navigation from "@/components/Navigation";
-import { Calendar, Mail, Lock, User, Phone, AlertCircle, CheckCircle } from "lucide-react";
+import { Calendar, Mail, Lock, User, Phone, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAuth } from "@/lib/auth";
 
 export default function Signup() {
-  const [, setLocation] = useLocation();
+  const { signup } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -35,13 +36,13 @@ export default function Signup() {
     }
 
     setLoading(true);
-    console.log('Signup attempt:', formData);
-
-    setTimeout(() => {
-      console.log('Signup successful');
-      setLocation('/login');
+    try {
+      await signup(formData.name, formData.email, formData.phone, formData.password);
+    } catch (err: any) {
+      setError(err.message || "Signup failed");
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (

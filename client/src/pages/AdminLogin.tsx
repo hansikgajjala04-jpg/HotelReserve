@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,9 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import Navigation from "@/components/Navigation";
 import { Shield, Lock, User, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAuth } from "@/lib/auth";
 
 export default function AdminLogin() {
-  const [, setLocation] = useLocation();
+  const { adminLogin } = useAuth();
   const [formData, setFormData] = useState({
     username: "",
     password: ""
@@ -23,17 +24,13 @@ export default function AdminLogin() {
     setError("");
     setLoading(true);
 
-    console.log('Admin login attempt:', formData);
-    
-    setTimeout(() => {
-      if (formData.username && formData.password) {
-        console.log('Admin login successful');
-        setLocation('/admin/dashboard');
-      } else {
-        setError("Please fill in all fields");
-      }
+    try {
+      await adminLogin(formData.username, formData.password);
+    } catch (err: any) {
+      setError(err.message || "Admin login failed");
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (

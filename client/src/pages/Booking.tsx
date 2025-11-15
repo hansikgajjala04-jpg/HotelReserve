@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,9 +9,18 @@ import Navigation from "@/components/Navigation";
 import { Calendar, Clock, Users, CheckCircle, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/lib/auth";
 
 export default function Booking() {
   const { toast } = useToast();
+  const { user, logout, token } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!user || user.role !== "user") {
+      setLocation("/login");
+    }
+  }, [user, setLocation]);
   const [step, setStep] = useState(1);
   const [bookingData, setBookingData] = useState({
     date: "",
@@ -52,25 +62,54 @@ export default function Booking() {
     setError("");
   };
 
-  const handleConfirmBooking = () => {
+  const handleConfirmBooking = async () => {
     if (!bookingData.tableNumber) {
       setError("Please select a table");
       return;
     }
     
-    console.log('Booking confirmed:', bookingData);
-    toast({
-      title: "Booking Confirmed!",
-      description: `Your table ${bookingData.tableNumber} is reserved for ${bookingData.date} at ${bookingData.time}`,
-    });
-    
-    setBookingData({ date: "", time: "", guests: 2, tableNumber: "" });
-    setStep(1);
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          tableNumber: bookingData.tableNumber,
+          date: bookingData.date,
+          time: bookingData.time,
+          guests: bookingData.guests,
+          userId: user?.id,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Booking failed");
+      }
+
+      toast({
+        title: "Booking Confirmed!",
+        description: `Your table ${bookingData.tableNumber} is reserved for ${bookingData.date} at ${bookingData.time}`,
+      });
+      
+      setBookingData({ date: "", time: "", guests: 2, tableNumber: "" });
+      setStep(1);
+    } catch (err: any) {
+      setError(err.message || "Failed to create booking");
+    }
   };
+
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-background">
-      <Navigation isLoggedIn={true} userName="John Doe" onLogout={() => console.log('Logout')} />
+      <Navigation 
+        isLoggedIn={true} 
+        userName={user.name} 
+        onLogout={logout} 
+      />
       
       <div className="max-w-6xl mx-auto px-4 py-12">
         <div className="text-center mb-8">

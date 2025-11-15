@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,9 +7,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import Navigation from "@/components/Navigation";
 import { Calendar, Mail, Lock, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAuth } from "@/lib/auth";
 
 export default function Login() {
-  const [, setLocation] = useLocation();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     email: "",
     password: ""
@@ -22,17 +23,13 @@ export default function Login() {
     setError("");
     setLoading(true);
 
-    console.log('Login attempt:', formData);
-    
-    setTimeout(() => {
-      if (formData.email && formData.password) {
-        console.log('Login successful');
-        setLocation('/booking');
-      } else {
-        setError("Please fill in all fields");
-      }
+    try {
+      await login(formData.email, formData.password);
+    } catch (err: any) {
+      setError(err.message || "Login failed");
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (

@@ -4,8 +4,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import Navigation from "@/components/Navigation";
 import { Calendar, Clock, ShieldCheck, ChevronRight } from "lucide-react";
 import heroImage from '@assets/generated_images/Elegant_hotel_restaurant_interior_5c97a066.png';
+import { useAuth } from "@/lib/auth";
 
 export default function Home() {
+  const { user, logout } = useAuth();
   const features = [
     {
       icon: Calendar,
@@ -44,7 +46,12 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navigation />
+      <Navigation 
+        isLoggedIn={!!user}
+        isAdmin={user?.role === "admin"}
+        userName={user?.name || user?.username}
+        onLogout={logout}
+      />
 
       <div className="relative min-h-[500px] md:min-h-[600px] flex items-center justify-center overflow-hidden">
         <div 

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,49 +21,73 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAuth } from "@/lib/auth";
+import { useQuery } from "@tanstack/react-query";
 
 export default function AdminDashboard() {
+  const { user, logout, token } = useAuth();
+  const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBooking, setSelectedBooking] = useState<any>(null);
   const [viewMode, setViewMode] = useState<"bookings" | "users">("bookings");
 
+  useEffect(() => {
+    if (!user || user.role !== "admin") {
+      setLocation("/admin/login");
+    }
+  }, [user, setLocation]);
+
+  const { data: bookings = [] } = useQuery({
+    queryKey: ["/api/admin/bookings"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/bookings", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Failed to fetch bookings");
+      return res.json();
+    },
+    enabled: !!token && user?.role === "admin",
+  });
+
+  const { data: users = [] } = useQuery({
+    queryKey: ["/api/admin/users"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/users", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Failed to fetch users");
+      return res.json();
+    },
+    enabled: !!token && user?.role === "admin",
+  });
+
   const stats = [
-    { label: "Total Bookings", value: "156", icon: Calendar, color: "text-primary" },
-    { label: "Today's Bookings", value: "24", icon: Clock, color: "text-chart-2" },
-    { label: "Total Users", value: "89", icon: Users, color: "text-chart-3" },
-    { label: "This Month", value: "+23%", icon: TrendingUp, color: "text-chart-1" }
+    { label: "Total Bookings", value: bookings.length.toString(), icon: Calendar, color: "text-primary" },
+    { label: "Today's Bookings", value: bookings.filter((b: any) => b.date === new Date().toISOString().split('T')[0]).length.toString(), icon: Clock, color: "text-chart-2" },
+    { label: "Total Users", value: users.length.toString(), icon: Users, color: "text-chart-3" },
+    { label: "This Month", value: `${bookings.length}`, icon: TrendingUp, color: "text-chart-1" }
   ];
 
-  const bookings = [
-    { id: 1, userName: "Alice Johnson", email: "alice@example.com", table: "T3", date: "2024-11-20", time: "7:00 PM", guests: 4, status: "confirmed" },
-    { id: 2, userName: "Bob Smith", email: "bob@example.com", table: "T1", date: "2024-11-20", time: "8:00 PM", guests: 2, status: "confirmed" },
-    { id: 3, userName: "Carol Williams", email: "carol@example.com", table: "T5", date: "2024-11-21", time: "6:30 PM", guests: 6, status: "pending" },
-    { id: 4, userName: "David Brown", email: "david@example.com", table: "T2", date: "2024-11-21", time: "7:30 PM", guests: 2, status: "confirmed" },
-    { id: 5, userName: "Emma Davis", email: "emma@example.com", table: "T7", date: "2024-11-22", time: "8:00 PM", guests: 8, status: "confirmed" }
-  ];
-
-  const users = [
-    { id: 1, name: "Alice Johnson", email: "alice@example.com", phone: "+1 555-0101", bookings: 5, joined: "2024-10-15" },
-    { id: 2, name: "Bob Smith", email: "bob@example.com", phone: "+1 555-0102", bookings: 3, joined: "2024-10-20" },
-    { id: 3, name: "Carol Williams", email: "carol@example.com", phone: "+1 555-0103", bookings: 7, joined: "2024-09-10" },
-    { id: 4, name: "David Brown", email: "david@example.com", phone: "+1 555-0104", bookings: 2, joined: "2024-11-01" },
-    { id: 5, name: "Emma Davis", email: "emma@example.com", phone: "+1 555-0105", bookings: 4, joined: "2024-10-05" }
-  ];
-
-  const filteredBookings = bookings.filter(booking =>
-    booking.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    booking.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    booking.table.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredBookings = bookings.filter((booking: any) =>
+    booking.tableNumber?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    booking.date?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredUsers = users.filter(user =>
-    user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.email.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredUsers = users.filter((u: any) =>
+    u.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    u.email?.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-background">
-      <Navigation isLoggedIn={true} isAdmin={true} userName="Admin" onLogout={() => console.log('Logout')} />
+      <Navigation 
+        isLoggedIn={true} 
+        isAdmin={true} 
+        userName={user.username} 
+        onLogout={logout} 
+      />
       
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="mb-8">
@@ -144,16 +169,15 @@ export default function AdminDashboard() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredBookings.map((booking) => (
+                    {filteredBookings.map((booking: any) => (
                       <TableRow key={booking.id} data-testid={`row-booking-${booking.id}`}>
                         <TableCell>
                           <div>
-                            <div className="font-medium">{booking.userName}</div>
-                            <div className="text-sm text-muted-foreground">{booking.email}</div>
+                            <div className="font-medium">User ID: {booking.userId.slice(0, 8)}...</div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline">{booking.table}</Badge>
+                          <Badge variant="outline">{booking.tableNumber}</Badge>
                         </TableCell>
                         <TableCell>{booking.date}</TableCell>
                         <TableCell>{booking.time}</TableCell>
@@ -176,7 +200,14 @@ export default function AdminDashboard() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              onClick={() => console.log('Delete booking:', booking.id)}
+                              onClick={async () => {
+                                if (confirm("Are you sure you want to delete this booking?")) {
+                                  await fetch(`/api/bookings/${booking.id}`, {
+                                    method: "DELETE",
+                                    headers: { Authorization: `Bearer ${token}` },
+                                  });
+                                }
+                              }}
                               data-testid={`button-delete-${booking.id}`}
                             >
                               <Trash2 className="h-4 w-4" />
@@ -201,31 +232,31 @@ export default function AdminDashboard() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredUsers.map((user) => (
-                      <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
-                        <TableCell className="font-medium">{user.name}</TableCell>
+                    {filteredUsers.map((u: any) => (
+                      <TableRow key={u.id} data-testid={`row-user-${u.id}`}>
+                        <TableCell className="font-medium">{u.name}</TableCell>
                         <TableCell>
                           <div className="space-y-1">
                             <div className="flex items-center gap-2 text-sm">
                               <Mail className="h-3 w-3 text-muted-foreground" />
-                              <span>{user.email}</span>
+                              <span>{u.email}</span>
                             </div>
                             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                               <Phone className="h-3 w-3" />
-                              <span>{user.phone}</span>
+                              <span>{u.phone}</span>
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary">{user.bookings} bookings</Badge>
+                          <Badge variant="secondary">{bookings.filter((b: any) => b.userId === u.id).length} bookings</Badge>
                         </TableCell>
-                        <TableCell>{user.joined}</TableCell>
+                        <TableCell>User</TableCell>
                         <TableCell className="text-right">
                           <Button
                             size="icon"
                             variant="ghost"
-                            onClick={() => console.log('View user:', user.id)}
-                            data-testid={`button-view-user-${user.id}`}
+                            onClick={() => console.log('View user:', u.id)}
+                            data-testid={`button-view-user-${u.id}`}
                           >
                             <Eye className="h-4 w-4" />
                           </Button>
@@ -249,14 +280,13 @@ export default function AdminDashboard() {
           {selectedBooking && (
             <div className="space-y-4">
               <div>
-                <div className="text-sm text-muted-foreground mb-1">Customer</div>
-                <div className="font-medium">{selectedBooking.userName}</div>
-                <div className="text-sm text-muted-foreground">{selectedBooking.email}</div>
+                <div className="text-sm text-muted-foreground mb-1">Booking ID</div>
+                <div className="font-medium">{selectedBooking.id}</div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <div className="text-sm text-muted-foreground mb-1">Table</div>
-                  <Badge variant="outline">{selectedBooking.table}</Badge>
+                  <Badge variant="outline">{selectedBooking.tableNumber}</Badge>
                 </div>
                 <div>
                   <div className="text-sm text-muted-foreground mb-1">Guests</div>
