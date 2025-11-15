@@ -2,7 +2,11 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
 
-const JWT_SECRET = process.env.SESSION_SECRET || "your-secret-key-change-in-production";
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET environment variable is required for JWT authentication");
+}
+
+const JWT_SECRET = process.env.SESSION_SECRET;
 const SALT_ROUNDS = 10;
 
 export async function hashPassword(password: string): Promise<string> {

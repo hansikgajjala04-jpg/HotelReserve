@@ -20,40 +20,35 @@ export default function Navigation({ isLoggedIn = false, isAdmin = false, userNa
     <nav className="sticky top-0 z-50 border-b bg-background">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between h-16">
-          <Link href="/">
-            <a className="flex items-center gap-2 hover-elevate active-elevate-2 rounded-md px-3 py-2 -ml-3" data-testid="link-home">
-              <Calendar className="h-6 w-6 text-primary" />
-              <span className="text-xl font-bold">Royal Plaza</span>
-            </a>
+          <Link href="/" className="flex items-center gap-2 hover-elevate active-elevate-2 rounded-md px-3 py-2 -ml-3" data-testid="link-home">
+            <Calendar className="h-6 w-6 text-primary" />
+            <span className="text-xl font-bold">Royal Plaza</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-6">
-            <Link href="/">
-              <a 
-                className={`text-sm font-medium hover-elevate active-elevate-2 px-3 py-2 rounded-md ${isActive('/') ? 'text-primary' : 'text-foreground'}`}
-                data-testid="link-nav-home"
-              >
-                Home
-              </a>
+            <Link 
+              href="/"
+              className={`text-sm font-medium hover-elevate active-elevate-2 px-3 py-2 rounded-md ${isActive('/') ? 'text-primary' : 'text-foreground'}`}
+              data-testid="link-nav-home"
+            >
+              Home
             </Link>
             {isLoggedIn && !isAdmin && (
-              <Link href="/booking">
-                <a 
-                  className={`text-sm font-medium hover-elevate active-elevate-2 px-3 py-2 rounded-md ${isActive('/booking') ? 'text-primary' : 'text-foreground'}`}
-                  data-testid="link-nav-booking"
-                >
-                  Book a Table
-                </a>
+              <Link 
+                href="/booking"
+                className={`text-sm font-medium hover-elevate active-elevate-2 px-3 py-2 rounded-md ${isActive('/booking') ? 'text-primary' : 'text-foreground'}`}
+                data-testid="link-nav-booking"
+              >
+                Book a Table
               </Link>
             )}
             {isAdmin && (
-              <Link href="/admin/dashboard">
-                <a 
-                  className={`text-sm font-medium hover-elevate active-elevate-2 px-3 py-2 rounded-md ${isActive('/admin/dashboard') ? 'text-primary' : 'text-foreground'}`}
-                  data-testid="link-nav-dashboard"
-                >
-                  Dashboard
-                </a>
+              <Link 
+                href="/admin/dashboard"
+                className={`text-sm font-medium hover-elevate active-elevate-2 px-3 py-2 rounded-md ${isActive('/admin/dashboard') ? 'text-primary' : 'text-foreground'}`}
+                data-testid="link-nav-dashboard"
+              >
+                Dashboard
               </Link>
             )}
           </div>
@@ -102,35 +97,32 @@ export default function Navigation({ isLoggedIn = false, isAdmin = false, userNa
 
         {mobileMenuOpen && (
           <div className="md:hidden py-4 space-y-2 border-t">
-            <Link href="/">
-              <a 
-                className={`block px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 ${isActive('/') ? 'text-primary' : 'text-foreground'}`}
-                onClick={() => setMobileMenuOpen(false)}
-                data-testid="link-mobile-home"
-              >
-                Home
-              </a>
+            <Link 
+              href="/"
+              className={`block px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 ${isActive('/') ? 'text-primary' : 'text-foreground'}`}
+              onClick={() => setMobileMenuOpen(false)}
+              data-testid="link-mobile-home"
+            >
+              Home
             </Link>
             {isLoggedIn && !isAdmin && (
-              <Link href="/booking">
-                <a 
-                  className={`block px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 ${isActive('/booking') ? 'text-primary' : 'text-foreground'}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                  data-testid="link-mobile-booking"
-                >
-                  Book a Table
-                </a>
+              <Link 
+                href="/booking"
+                className={`block px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 ${isActive('/booking') ? 'text-primary' : 'text-foreground'}`}
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="link-mobile-booking"
+              >
+                Book a Table
               </Link>
             )}
             {isAdmin && (
-              <Link href="/admin/dashboard">
-                <a 
-                  className={`block px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 ${isActive('/admin/dashboard') ? 'text-primary' : 'text-foreground'}`}
-                  onClick={() => setMobileMenuOpen(false)}
-                  data-testid="link-mobile-dashboard"
-                >
-                  Dashboard
-                </a>
+              <Link 
+                href="/admin/dashboard"
+                className={`block px-3 py-2 rounded-md text-sm font-medium hover-elevate active-elevate-2 ${isActive('/admin/dashboard') ? 'text-primary' : 'text-foreground'}`}
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="link-mobile-dashboard"
+              >
+                Dashboard
               </Link>
             )}
             <div className="pt-4 space-y-2">

@@ -111,10 +111,8 @@ export default function AdminLogin() {
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <div className="text-sm text-center w-full">
-              <Link href="/login">
-                <a className="text-muted-foreground hover:text-foreground hover:underline" data-testid="link-user-login">
-                  Back to User Login
-                </a>
+              <Link href="/login" className="text-muted-foreground hover:text-foreground hover:underline" data-testid="link-user-login">
+                Back to User Login
               </Link>
             </div>
           </CardFooter>

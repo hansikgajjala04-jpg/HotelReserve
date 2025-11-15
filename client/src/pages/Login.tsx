@@ -108,17 +108,13 @@ export default function Login() {
           <CardFooter className="flex flex-col gap-4">
             <div className="text-sm text-center w-full">
               Don't have an account?{" "}
-              <Link href="/signup">
-                <a className="text-primary font-medium hover:underline" data-testid="link-signup">
-                  Sign up
-                </a>
+              <Link href="/signup" className="text-primary font-medium hover:underline" data-testid="link-signup">
+                Sign up
               </Link>
             </div>
             <div className="text-sm text-center w-full">
-              <Link href="/admin/login">
-                <a className="text-muted-foreground hover:text-foreground hover:underline" data-testid="link-admin">
-                  Admin Login
-                </a>
+              <Link href="/admin/login" className="text-muted-foreground hover:text-foreground hover:underline" data-testid="link-admin">
+                Admin Login
               </Link>
             </div>
           </CardFooter>
